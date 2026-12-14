@@ -1,0 +1,26 @@
+{
+  "name": "@ayar/client",
+  "version": "0.1.0",
+  "description": "Client for the ayar settings dashboard: live settings, per-scope overrides, actions and metrics over the ayar.v1 WebSocket protocol.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test \"test/*.test.mjs\""
+  },
+  "sideEffects": false
+}
