@@ -9,6 +9,7 @@
 //	ayar keygen
 //	ayar backup [-force] <file>
 //	ayar restore <file>
+//	ayar version
 package main
 
 import (
@@ -41,6 +42,9 @@ import (
 	webdist "github.com/mantikafasi/ayar/web"
 )
 
+// version is set at build time with -ldflags "-X main.version=...".
+var version = "dev"
+
 const usage = `ayar: settings dashboard
 
 Usage:
@@ -54,6 +58,7 @@ Usage:
   ayar backup [-force] <file>     copy the database to file (safe while the server runs)
   ayar restore <file>             replace the database with a backup (server stopped;
                                   the current one is kept as ayar.db.before-restore-<time>)
+  ayar version                    print the version
 
 Config: ayar.toml in the working directory, or -config. Env vars override it:
   AYAR_LISTEN, AYAR_DATA_DIR, AYAR_PUBLIC_URL, AYAR_HISTORY_DAYS, AYAR_METRICS_DAYS,
@@ -90,6 +95,8 @@ func main() {
 		err = backupCmd(os.Args[2:])
 	case "restore":
 		err = restoreCmd(os.Args[2:])
+	case "version", "-version", "--version":
+		fmt.Println("ayar", version)
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 	default:

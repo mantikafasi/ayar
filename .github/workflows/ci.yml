@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))" || { gofmt -l $(git ls-files '*.go'); exit 1; }
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: example bot builds
+        working-directory: examples/discord-bot
+        run: go build ./...
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run check
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: web/dist is up to date
+        run: |
+          git add -N web/dist
+          git diff --exit-code --stat web/dist || {
+            echo "::error::web/dist is stale. Run 'npm run build' in web/ and commit the result."
+            exit 1
+          }
+      - name: TypeScript client
+        working-directory: sdk/ts
+        run: |
+          ../../web/node_modules/.bin/tsc -p .
+          node --test "test/*.test.mjs"
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - working-directory: sdk/python
+        run: |
+          pip install -e .
+          python -m unittest

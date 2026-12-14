@@ -1,7 +1,7 @@
 services:
   ayar:
     build: .
-    image: ayar:latest
+    image: ghcr.io/mantikafasi/ayar:latest
     restart: unless-stopped
     ports:
       - "8080:8080"

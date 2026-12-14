@@ -8,16 +8,27 @@ TypeScript are in this repository, and `ayar-agent` connects a Linux host withou
 
 ## Quick start
 
-With Docker:
+With Docker (the image is `ghcr.io/mantikafasi/ayar`, built for amd64 and arm64):
 
 ```sh
-docker compose up -d --build                          # http://localhost:8080
+docker compose up -d                                  # http://localhost:8080
 docker compose exec ayar ayar admin create manti      # asks for a password (8+ characters)
 ```
+
+Use `docker compose up -d --build` to build the image from this checkout instead.
 
 Data lives in the `ayar-data` volume at `/data`, including the secret key (`/data/secret.key`); keep a
 copy of it outside the volume. Set `AYAR_PUBLIC_URL` in `docker-compose.yml` to the address people and
 apps use. Apps in the same compose project can reach the server at `http://ayar:8080`.
+
+From a release: download the archive for your platform from the
+[releases page](https://github.com/mantikafasi/ayar/releases). It has `ayar`, `ayar-agent`, an example
+config and the agent's systemd unit.
+
+```sh
+./ayar admin create manti
+./ayar serve                    # http://127.0.0.1:8080, data in ./data
+```
 
 From source (Go 1.26+; Node 22 only if you rebuild the dashboard, since `web/dist` is checked in):
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ayarclient"
 version = "0.1.0"
-description = "Python SDK for the ayar settings dashboard: live settings, per-scope overrides, actions and stats over WebSocket"
+description = "Python SDK for the Ayar settings dashboard: live settings, per-scope overrides, actions and stats over WebSocket"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["websockets>=12"]
