@@ -1,0 +1,1403 @@
+{
+ "apps": {
+  "discord-bot": {
+   "app": {
+    "slug": "discord-bot",
+    "name": "Discord bot",
+    "schema_hash": "5b3f8f4a7527a319",
+    "rev": 5,
+    "created_at": 1797260285,
+    "has_key": true
+   },
+   "schema": {
+    "app": "discord-bot",
+    "sections": [
+     {
+      "id": "general",
+      "label": "General",
+      "description": "How the bot looks and talks.",
+      "fields": [
+       {
+        "key": "prefix",
+        "type": "string",
+        "label": "Command prefix",
+        "default": "!",
+        "required": true,
+        "min_len": 1,
+        "max_len": 5,
+        "placeholder": "!",
+        "scoped": true
+       },
+       {
+        "key": "maintenance",
+        "type": "bool",
+        "label": "Maintenance mode",
+        "help": "Only answers that it is under maintenance"
+       },
+       {
+        "key": "status_text",
+        "type": "string",
+        "label": "Status text",
+        "default": "/help",
+        "max_len": 128
+       },
+       {
+        "key": "language",
+        "type": "enum",
+        "label": "Language",
+        "default": "en",
+        "options": [
+         "en",
+         "tr",
+         "de",
+         "es"
+        ],
+        "widget": "segmented",
+        "scoped": true
+       },
+       {
+        "key": "embed_color",
+        "type": "color",
+        "label": "Embed color",
+        "default": "#5865f2",
+        "help": "Used for every embed the bot sends",
+        "scoped": true
+       },
+       {
+        "key": "greeting",
+        "type": "text",
+        "label": "Reply to hello",
+        "default": "Hi {user}!",
+        "max_len": 500,
+        "help": "{user} becomes the member's name",
+        "scoped": true
+       },
+       {
+        "key": "cooldown",
+        "type": "duration",
+        "label": "Per-user cooldown",
+        "default": "2s",
+        "min": "0s",
+        "max": "1h"
+       }
+      ]
+     },
+     {
+      "id": "modules",
+      "label": "Modules",
+      "fields": [
+       {
+        "key": "modules",
+        "type": "multiselect",
+        "label": "Enabled modules",
+        "options": [
+         "music",
+         "moderation",
+         "levels",
+         "tickets",
+         "welcome"
+        ],
+        "default": [
+         "music",
+         "moderation"
+        ],
+        "widget": "checkboxes",
+        "scoped": true
+       },
+       {
+        "key": "volume",
+        "type": "int",
+        "label": "Default music volume",
+        "default": 80,
+        "min": 0,
+        "max": 150,
+        "step": 5,
+        "unit": "%",
+        "widget": "slider",
+        "scoped": true
+       },
+       {
+        "key": "max_queue",
+        "type": "int",
+        "label": "Max queue length",
+        "default": 100,
+        "min": 1,
+        "max": 1000,
+        "unit": "songs",
+        "scoped": true
+       }
+      ],
+      "scoped": true
+     },
+     {
+      "id": "moderation",
+      "label": "Moderation",
+      "fields": [
+       {
+        "key": "automod",
+        "type": "enum",
+        "label": "Automod level",
+        "default": "low",
+        "options": [
+         "off",
+         "low",
+         "high"
+        ],
+        "widget": "segmented",
+        "scoped": true
+       },
+       {
+        "key": "log_actions",
+        "type": "bool",
+        "label": "Log moderation actions",
+        "default": true
+       },
+       {
+        "key": "log_channel",
+        "type": "string",
+        "label": "Log channel ID",
+        "pattern": "^[0-9]{17,20}$",
+        "placeholder": "1187654321098765432",
+        "show_if": {
+         "key": "log_actions",
+         "equals": true
+        },
+        "scoped": true
+       },
+       {
+        "key": "banned_words",
+        "type": "list",
+        "label": "Banned words",
+        "item": "string",
+        "max_items": 500,
+        "widget": "tags",
+        "scoped": true
+       },
+       {
+        "key": "role_colors",
+        "type": "map",
+        "label": "Role colors",
+        "item": "string",
+        "help": "Role name to hex color, used by the levels module"
+       }
+      ]
+     },
+     {
+      "id": "about",
+      "label": "About this bot",
+      "description": "Set by the bot itself.",
+      "collapsed": true,
+      "fields": [
+       {
+        "key": "version",
+        "type": "string",
+        "label": "Running version",
+        "readonly": true
+       },
+       {
+        "key": "started_at",
+        "type": "date",
+        "label": "Deployed on",
+        "readonly": true
+       }
+      ]
+     }
+    ],
+    "dashboard": {
+     "panels": [
+      {
+       "title": "Servers",
+       "metrics": [
+        "guilds"
+       ],
+       "type": "stat",
+       "agg": "last"
+      },
+      {
+       "title": "Commands run",
+       "metrics": [
+        "commands.run"
+       ],
+       "type": "bar",
+       "agg": "sum",
+       "width": 2
+      },
+      {
+       "title": "Gateway latency",
+       "metrics": [
+        "latency.ms"
+       ],
+       "type": "line",
+       "agg": "avg",
+       "unit": "ms",
+       "width": 2
+      },
+      {
+       "title": "Memory",
+       "metrics": [
+        "mem.mb"
+       ],
+       "type": "gauge",
+       "agg": "last",
+       "unit": "MB",
+       "min": 0,
+       "max": 512
+      },
+      {
+       "title": "Voice",
+       "metrics": [
+        "voice.players",
+        "voice.queue"
+       ],
+       "type": "area",
+       "agg": "avg",
+       "width": 3
+      }
+     ]
+    },
+    "scope": {
+     "label": "Server",
+     "plural": "Servers",
+     "help": "Discord servers the bot is in. Each one can have its own prefix, language, greeting and modules; everything else is shared."
+    },
+    "actions": [
+     {
+      "id": "reload-commands",
+      "label": "Reload slash commands",
+      "help": "Registers the bot's slash commands with Discord again, on every shard.",
+      "target": "all"
+     },
+     {
+      "id": "announce",
+      "label": "Send announcement",
+      "help": "Posts a message in one server.",
+      "scoped": true,
+      "fields": [
+       {
+        "key": "channel",
+        "type": "string",
+        "label": "Channel",
+        "default": "announcements",
+        "required": true,
+        "max_len": 100,
+        "help": "Channel name, without the #"
+       },
+       {
+        "key": "message",
+        "type": "text",
+        "label": "Message",
+        "required": true,
+        "max_len": 2000
+       },
+       {
+        "key": "ping",
+        "type": "enum",
+        "label": "Ping",
+        "options": [
+         "nobody",
+         "here",
+         "everyone"
+        ],
+        "default": "nobody",
+        "widget": "segmented"
+       }
+      ]
+     },
+     {
+      "id": "clear-queues",
+      "label": "Clear all music queues",
+      "help": "Stops playback and empties the queue in every server.",
+      "danger": true,
+      "confirm": "Playback stops and every server's queue is emptied. People listening right now will notice."
+     },
+     {
+      "id": "leave-server",
+      "label": "Leave server",
+      "help": "The bot leaves the server; someone has to invite it again.",
+      "scoped": true,
+      "danger": true,
+      "access": "manage",
+      "confirm": "The bot leaves this server. Its overrides stay here in case it is invited back."
+     }
+    ]
+   },
+   "values": {
+    "automod": "high",
+    "banned_words": [
+     "spoiler",
+     "free nitro"
+    ],
+    "cooldown": "2s",
+    "greeting": "Hey {user}, welcome to the server!",
+    "log_channel": "1187654321098765432",
+    "maintenance": false,
+    "prefix": "?",
+    "status_text": "running in Docker",
+    "language": "en",
+    "embed_color": "#5865f2",
+    "modules": [
+     "music",
+     "moderation",
+     "levels"
+    ],
+    "volume": 80,
+    "max_queue": 100,
+    "log_actions": true,
+    "role_colors": {
+     "Admin": "#e74c3c",
+     "Moderator": "#3498db",
+     "VIP": "#f1c40f"
+    },
+    "version": "1.8.2",
+    "started_at": "2026-12-11"
+   },
+   "secrets_set": [],
+   "history": [
+    {
+     "id": 40,
+     "rev": 5,
+     "scope": "1190553328021667901",
+     "key": "prefix",
+     "old": null,
+     "new": "s!",
+     "actor": "alex"
+    },
+    {
+     "id": 39,
+     "rev": 4,
+     "scope": "1188204410937462784",
+     "key": "volume",
+     "old": 80,
+     "new": 60,
+     "actor": "manti"
+    },
+    {
+     "id": 32,
+     "rev": 5,
+     "key": "maintenance",
+     "old": true,
+     "new": false,
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 31,
+     "rev": 5,
+     "key": "greeting",
+     "old": "Hi {user}!",
+     "new": "Hey {user}, welcome to the server!",
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 30,
+     "rev": 4,
+     "key": "maintenance",
+     "old": false,
+     "new": true,
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 29,
+     "rev": 3,
+     "key": "log_channel",
+     "old": "",
+     "new": "1187654321098765432",
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 28,
+     "rev": 3,
+     "key": "banned_words",
+     "old": [],
+     "new": [
+      "spoiler",
+      "free nitro"
+     ],
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 27,
+     "rev": 3,
+     "key": "automod",
+     "old": "low",
+     "new": "high",
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 10,
+     "rev": 2,
+     "key": "status_text",
+     "old": "/help",
+     "new": "running in Docker",
+     "actor": "manti",
+     "at": 1797260325
+    },
+    {
+     "id": 9,
+     "rev": 2,
+     "key": "prefix",
+     "old": "!",
+     "new": "?",
+     "actor": "manti",
+     "at": 1797260325
+    },
+    {
+     "id": 8,
+     "rev": 1,
+     "key": "log_channel",
+     "old": null,
+     "new": "",
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 7,
+     "rev": 1,
+     "key": "cooldown",
+     "old": null,
+     "new": "2s",
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 6,
+     "rev": 1,
+     "key": "greeting",
+     "old": null,
+     "new": "Hi {user}!",
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 5,
+     "rev": 1,
+     "key": "status_text",
+     "old": null,
+     "new": "/help",
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 4,
+     "rev": 1,
+     "key": "maintenance",
+     "old": null,
+     "new": false,
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 3,
+     "rev": 1,
+     "key": "prefix",
+     "old": null,
+     "new": "!",
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 2,
+     "rev": 1,
+     "key": "banned_words",
+     "old": null,
+     "new": [],
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    },
+    {
+     "id": 1,
+     "rev": 1,
+     "key": "automod",
+     "old": null,
+     "new": "low",
+     "actor": "app:shard-0",
+     "note": "new setting, default applied",
+     "at": 1797260322
+    }
+   ],
+   "scopes": [
+    {
+     "id": "1188204410937462784",
+     "name": "Retro Gaming Hub",
+     "seen_ago": 40
+    },
+    {
+     "id": "1190553328021667901",
+     "name": "Study Group",
+     "seen_ago": 40
+    },
+    {
+     "id": "1201877120444530698",
+     "name": "Night Owls",
+     "seen_ago": 40
+    },
+    {
+     "id": "1209942216650498118",
+     "name": "Bot testing",
+     "seen_ago": 40
+    },
+    {
+     "id": "1166001020114436107",
+     "name": "Old community",
+     "seen_ago": 777600
+    },
+    {
+     "id": "1215000000000000001",
+     "name": "Launch server (planned)",
+     "seen_ago": 0,
+     "added_by": "manti"
+    }
+   ],
+   "overrides": {
+    "1190553328021667901": {
+     "language": "tr",
+     "prefix": "s!",
+     "greeting": "Selam {user}! Ders çalışmaya hoş geldin."
+    },
+    "1188204410937462784": {
+     "modules": [
+      "music",
+      "levels"
+     ],
+     "volume": 60,
+     "embed_color": "#e5484d"
+    },
+    "1209942216650498118": {
+     "prefix": "t!",
+     "automod": "strict",
+     "banned_words": [
+      "test-ban"
+     ]
+    },
+    "1215000000000000001": {
+     "language": "de"
+    }
+   },
+   "runs": [
+    {
+     "id": 5,
+     "action": "announce",
+     "label": "Send announcement",
+     "scope": "1188204410937462784",
+     "params": {
+      "channel": "announcements",
+      "message": "Movie night starts at 21:00 in the Cinema voice channel!",
+      "ping": "here"
+     },
+     "actor": "alex",
+     "status": "ok",
+     "message": "Posted in #announcements",
+     "results": [
+      {
+       "instance": "shard-0",
+       "ok": true,
+       "message": "Posted in #announcements",
+       "output": "guild: Retro Gaming Hub\nchannel: #announcements (1188204411558221944)\nmessage: 1311804402229346304\nping: @here"
+      }
+     ],
+     "ago": 5400,
+     "took": 1
+    },
+    {
+     "id": 4,
+     "action": "reload-commands",
+     "label": "Reload slash commands",
+     "params": {},
+     "actor": "manti",
+     "status": "ok",
+     "message": "",
+     "results": [
+      {
+       "instance": "shard-0",
+       "ok": true,
+       "message": "24 commands registered",
+       "output": "registered 24 global commands\nremoved 1 stale command: /oldpoll\ntook 412 ms"
+      },
+      {
+       "instance": "shard-1",
+       "ok": true,
+       "message": "24 commands registered",
+       "output": "registered 24 global commands\ntook 388 ms"
+      }
+     ],
+     "ago": 26000,
+     "took": 1
+    },
+    {
+     "id": 3,
+     "action": "announce",
+     "label": "Send announcement",
+     "scope": "1201877120444530698",
+     "params": {
+      "channel": "news",
+      "message": "Server maintenance tonight.",
+      "ping": "nobody"
+     },
+     "actor": "alex",
+     "status": "error",
+     "message": "no channel named #news in Night Owls",
+     "results": [
+      {
+       "instance": "shard-1",
+       "ok": false,
+       "message": "no channel named #news in Night Owls",
+       "output": "known text channels: general, announcements, off-topic, music"
+      }
+     ],
+     "ago": 90000,
+     "took": 1
+    },
+    {
+     "id": 2,
+     "action": "clear-queues",
+     "label": "Clear all music queues",
+     "params": {},
+     "actor": "manti",
+     "status": "timeout",
+     "message": "no answer from 1 instance(s) in time",
+     "results": [],
+     "ago": 200000,
+     "took": 60
+    }
+   ],
+   "alerts": [
+    {
+     "id": 1,
+     "name": "High latency",
+     "kind": "metric",
+     "metric": "latency.ms",
+     "agg": "avg",
+     "op": ">",
+     "threshold": 80,
+     "for_secs": 300,
+     "channels": [
+      1
+     ],
+     "enabled": true,
+     "created_by": "manti"
+    },
+    {
+     "id": 2,
+     "name": "Bot offline",
+     "kind": "offline",
+     "metric": "",
+     "agg": "avg",
+     "op": ">",
+     "threshold": 0,
+     "for_secs": 120,
+     "channels": [
+      1,
+      2
+     ],
+     "enabled": true,
+     "created_by": "manti"
+    },
+    {
+     "id": 3,
+     "name": "Memory over 250 MB",
+     "kind": "metric",
+     "metric": "mem.mb",
+     "agg": "max",
+     "op": ">",
+     "threshold": 250,
+     "for_secs": 600,
+     "channels": [
+      2
+     ],
+     "enabled": false,
+     "created_by": "alex"
+    }
+   ],
+   "alert_events": [
+    {
+     "id": 3,
+     "rule_id": 1,
+     "rule_name": "High latency",
+     "state": "ok",
+     "value": 51.3,
+     "message": "High latency is back to normal: avg latency.ms is 51.3",
+     "sent": true,
+     "ago": 80000
+    },
+    {
+     "id": 2,
+     "rule_id": 1,
+     "rule_name": "High latency",
+     "state": "firing",
+     "value": 96.8,
+     "message": "High latency: avg latency.ms is 96.8 (> 80)",
+     "sent": true,
+     "ago": 81200
+    },
+    {
+     "id": 1,
+     "rule_id": 2,
+     "rule_name": "Bot offline",
+     "state": "firing",
+     "value": null,
+     "message": "Bot offline: no instance connected for 2m",
+     "sent": false,
+     "ago": 300000
+    }
+   ]
+  },
+  "homelab-ups": {
+   "app": {
+    "slug": "homelab-ups",
+    "name": "Homelab UPS monitor",
+    "schema_hash": "",
+    "rev": 0,
+    "created_at": 1797260383,
+    "has_key": true
+   },
+   "schema": null,
+   "values": {},
+   "secrets_set": [],
+   "history": [],
+   "alerts": [
+    {
+     "id": 7,
+     "name": "On battery",
+     "kind": "metric",
+     "metric": "battery.percent",
+     "agg": "last",
+     "op": "<",
+     "threshold": 95,
+     "for_secs": 60,
+     "channels": [
+      1
+     ],
+     "enabled": true,
+     "created_by": "manti"
+    }
+   ]
+  },
+  "vps-hetzner": {
+   "app": {
+    "slug": "vps-hetzner",
+    "name": "VPS agent",
+    "schema_hash": "1fb8d4f2670c2df1",
+    "rev": 4,
+    "created_at": 1797260383,
+    "has_key": true
+   },
+   "schema": {
+    "app": "vps-hetzner",
+    "name": "VPS agent",
+    "sections": [
+     {
+      "id": "backup",
+      "label": "Backups",
+      "fields": [
+       {
+        "key": "backup_enabled",
+        "type": "bool",
+        "label": "Nightly backups",
+        "default": true,
+        "scoped": true
+       },
+       {
+        "key": "backup_time",
+        "type": "time",
+        "label": "Backup time (UTC)",
+        "help": "24-hour time, like 03:30",
+        "default": "03:30",
+        "scoped": true
+       },
+       {
+        "key": "backup_keep_days",
+        "type": "int",
+        "label": "Keep backups for (days)",
+        "default": 14,
+        "min": 1,
+        "max": 365,
+        "unit": "days",
+        "scoped": true
+       },
+       {
+        "key": "backup_target",
+        "type": "enum",
+        "label": "Where to send them",
+        "default": "b2",
+        "options": [
+         "local",
+         "b2",
+         "s3"
+        ],
+        "widget": "radio",
+        "scoped": true
+       }
+      ],
+      "scoped": true
+     },
+     {
+      "id": "network",
+      "label": "Firewall",
+      "fields": [
+       {
+        "key": "open_ports",
+        "type": "list",
+        "label": "Open ports",
+        "default": [
+         22,
+         80,
+         443
+        ],
+        "item": "int",
+        "max_items": 20
+       },
+       {
+        "key": "ssh_allow",
+        "type": "list",
+        "label": "SSH allowed from",
+        "help": "IP addresses or CIDR ranges; empty means anywhere",
+        "item": "string",
+        "widget": "tags",
+        "scoped": true
+       }
+      ]
+     },
+     {
+      "id": "alerts",
+      "label": "Alerts",
+      "fields": [
+       {
+        "key": "alert_email",
+        "type": "email",
+        "label": "Send alerts to",
+        "placeholder": "you@example.com"
+       },
+       {
+        "key": "disk_warn",
+        "type": "float",
+        "label": "Warn when disk is fuller than (%)",
+        "default": 85,
+        "min": 50,
+        "max": 99,
+        "step": 1,
+        "widget": "slider",
+        "unit": "%"
+       },
+       {
+        "key": "check_every",
+        "type": "duration",
+        "label": "Check every",
+        "default": "1m",
+        "min": "10s",
+        "max": "1h"
+       },
+       {
+        "key": "webhook_url",
+        "type": "secret",
+        "label": "Discord webhook for alerts",
+        "scoped": true
+       },
+       {
+        "key": "status_page",
+        "type": "url",
+        "label": "Public status page"
+       }
+      ]
+     },
+     {
+      "id": "advanced",
+      "label": "Advanced",
+      "fields": [
+       {
+        "key": "swap_mb",
+        "type": "int",
+        "label": "Swap size (MB)",
+        "help": "Applied on the next reboot",
+        "default": 2048,
+        "restart": true,
+        "min": 0,
+        "max": 16384,
+        "unit": "MB",
+        "scoped": true
+       },
+       {
+        "key": "extra_env",
+        "type": "json",
+        "label": "Extra environment for services",
+        "default": {
+         "TZ": "Europe/Istanbul"
+        }
+       }
+      ],
+      "collapsed": true,
+      "description": "Only change these if you know why."
+     }
+    ],
+    "dashboard": {
+     "panels": [
+      {
+       "title": "CPU",
+       "metrics": [
+        "cpu.percent"
+       ],
+       "type": "area",
+       "agg": "avg",
+       "unit": "%",
+       "min": 0,
+       "max": 100,
+       "width": 2
+      },
+      {
+       "title": "Disk used",
+       "metrics": [
+        "disk.percent"
+       ],
+       "type": "gauge",
+       "agg": "last",
+       "unit": "%",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "title": "Memory used",
+       "metrics": [
+        "mem.used_mb"
+       ],
+       "type": "line",
+       "agg": "avg",
+       "unit": "MB"
+      },
+      {
+       "title": "Network",
+       "metrics": [
+        "net.in_kbps",
+        "net.out_kbps"
+       ],
+       "type": "line",
+       "agg": "avg",
+       "unit": "kB/s",
+       "width": 2
+      },
+      {
+       "title": "Load average",
+       "metrics": [
+        "load1"
+       ],
+       "type": "stat",
+       "agg": "last"
+      }
+     ]
+    },
+    "scope": {
+     "label": "Host",
+     "plural": "Hosts",
+     "help": "Machines running the agent. Backup schedule, SSH allow list, swap and the alert webhook can differ per host."
+    },
+    "actions": [
+     {
+      "id": "run-backup",
+      "label": "Run backup now",
+      "help": "Starts a backup on every host right away.",
+      "target": "all",
+      "timeout": "10m"
+     },
+     {
+      "id": "restart-service",
+      "label": "Restart a service",
+      "help": "Restarts one systemd service on a host.",
+      "scoped": true,
+      "fields": [
+       {
+        "key": "service",
+        "type": "enum",
+        "label": "Service",
+        "options": [
+         "nginx",
+         "postgresql",
+         "docker",
+         "ayar-agent"
+        ],
+        "default": "nginx"
+       },
+       {
+        "key": "graceful",
+        "type": "bool",
+        "label": "Graceful",
+        "default": true,
+        "help": "Reload instead of restart when the service supports it"
+       }
+      ]
+     },
+     {
+      "id": "reboot",
+      "label": "Reboot host",
+      "help": "Reboots the machine.",
+      "scoped": true,
+      "danger": true,
+      "access": "manage",
+      "confirm": "The host goes down for about a minute and everything on it stops until it is back."
+     }
+    ]
+   },
+   "values": {
+    "backup_enabled": true,
+    "backup_keep_days": 30,
+    "backup_target": "b2",
+    "backup_time": "03:30",
+    "check_every": "1m0s",
+    "disk_warn": 90,
+    "extra_env": {
+     "TZ": "Europe/Istanbul"
+    },
+    "open_ports": [
+     22,
+     80,
+     443,
+     25565
+    ],
+    "ssh_allow": [
+     "10.0.0.0/8"
+    ],
+    "swap_mb": 2048,
+    "webhook_url": null,
+    "alert_email": "ops@example.com",
+    "status_page": "https://status.example.com"
+   },
+   "secrets_set": [
+    "webhook_url"
+   ],
+   "history": [
+    {
+     "id": 26,
+     "rev": 4,
+     "key": "disk_warn",
+     "old": 85,
+     "new": 90,
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 25,
+     "rev": 3,
+     "key": "ssh_allow",
+     "old": [],
+     "new": [
+      "10.0.0.0/8"
+     ],
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 24,
+     "rev": 3,
+     "key": "open_ports",
+     "old": [
+      22,
+      80,
+      443
+     ],
+     "new": [
+      22,
+      80,
+      443,
+      25565
+     ],
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 23,
+     "rev": 2,
+     "key": "webhook_url",
+     "old": "",
+     "new": "••••••",
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 22,
+     "rev": 2,
+     "key": "backup_keep_days",
+     "old": 14,
+     "new": 30,
+     "actor": "manti",
+     "at": 1797260383
+    },
+    {
+     "id": 21,
+     "rev": 1,
+     "key": "check_every",
+     "old": null,
+     "new": "1m0s",
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 20,
+     "rev": 1,
+     "key": "extra_env",
+     "old": null,
+     "new": {
+      "TZ": "Europe/Istanbul"
+     },
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 19,
+     "rev": 1,
+     "key": "backup_target",
+     "old": null,
+     "new": "b2",
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 18,
+     "rev": 1,
+     "key": "ssh_allow",
+     "old": null,
+     "new": [],
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 17,
+     "rev": 1,
+     "key": "backup_time",
+     "old": null,
+     "new": "03:30",
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 16,
+     "rev": 1,
+     "key": "swap_mb",
+     "old": null,
+     "new": 2048,
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 15,
+     "rev": 1,
+     "key": "webhook_url",
+     "old": null,
+     "new": "",
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 14,
+     "rev": 1,
+     "key": "disk_warn",
+     "old": null,
+     "new": 85,
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 13,
+     "rev": 1,
+     "key": "open_ports",
+     "old": null,
+     "new": [
+      22,
+      80,
+      443
+     ],
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 12,
+     "rev": 1,
+     "key": "backup_keep_days",
+     "old": null,
+     "new": 14,
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    },
+    {
+     "id": 11,
+     "rev": 1,
+     "key": "backup_enabled",
+     "old": null,
+     "new": true,
+     "actor": "dashboard",
+     "note": "new setting, default applied",
+     "at": 1797260383
+    }
+   ],
+   "scopes": [
+    {
+     "id": "hetzner-1",
+     "name": "hetzner-1 (Falkenstein)",
+     "seen_ago": 10800
+    },
+    {
+     "id": "hetzner-2",
+     "name": "hetzner-2 (Helsinki)",
+     "seen_ago": 10800
+    },
+    {
+     "id": "storage-box",
+     "name": "Storage box",
+     "seen_ago": 172800
+    }
+   ],
+   "overrides": {
+    "hetzner-2": {
+     "backup_time": "04:30",
+     "swap_mb": 4096,
+     "webhook_url": "https://hooks.example.com/hel"
+    },
+    "storage-box": {
+     "backup_enabled": false,
+     "ssh_allow": [
+      "192.168.1.0/24"
+     ]
+    }
+   },
+   "runs": [
+    {
+     "id": 1,
+     "action": "restart-service",
+     "label": "Restart a service",
+     "scope": "hetzner-1",
+     "params": {
+      "service": "nginx",
+      "graceful": true
+     },
+     "actor": "manti",
+     "status": "ok",
+     "message": "nginx reloaded",
+     "results": [
+      {
+       "instance": "hetzner-1",
+       "ok": true,
+       "message": "nginx reloaded",
+       "output": "$ systemctl reload nginx\nnginx.service: reloaded (pid 812)\nactive (running) since 41 days"
+      }
+     ],
+     "ago": 345600,
+     "took": 2
+    }
+   ],
+   "alerts": [
+    {
+     "id": 4,
+     "name": "Disk almost full",
+     "kind": "metric",
+     "metric": "disk.percent",
+     "agg": "max",
+     "op": ">=",
+     "threshold": 90,
+     "for_secs": 900,
+     "channels": [
+      2
+     ],
+     "enabled": true,
+     "created_by": "manti"
+    },
+    {
+     "id": 5,
+     "name": "Agent offline",
+     "kind": "offline",
+     "metric": "",
+     "agg": "avg",
+     "op": ">",
+     "threshold": 0,
+     "for_secs": 120,
+     "channels": [
+      1,
+      2
+     ],
+     "enabled": true,
+     "created_by": "manti"
+    },
+    {
+     "id": 6,
+     "name": "CPU busy",
+     "kind": "metric",
+     "metric": "cpu.percent",
+     "agg": "avg",
+     "op": ">",
+     "threshold": 85,
+     "for_secs": 300,
+     "channels": [
+      1
+     ],
+     "enabled": true,
+     "created_by": "manti"
+    }
+   ],
+   "alert_events": [
+    {
+     "id": 6,
+     "rule_id": 5,
+     "rule_name": "Agent offline",
+     "state": "firing",
+     "value": null,
+     "message": "Agent offline: no instance connected for 2m",
+     "sent": true,
+     "ago": 10680
+    },
+    {
+     "id": 5,
+     "rule_id": 6,
+     "rule_name": "CPU busy",
+     "state": "ok",
+     "value": 31.2,
+     "message": "CPU busy is back to normal: avg cpu.percent is 31.2",
+     "sent": true,
+     "ago": 172800
+    },
+    {
+     "id": 4,
+     "rule_id": 6,
+     "rule_name": "CPU busy",
+     "state": "firing",
+     "value": 91.4,
+     "message": "CPU busy: avg cpu.percent is 91.4 (> 85)",
+     "sent": true,
+     "ago": 173700
+    }
+   ]
+  }
+ },
+ "channels": [
+  {
+   "id": 1,
+   "name": "Ops Discord",
+   "kind": "discord",
+   "url": "https://discord.com/api/webhooks/1188204/ops-alerts-token",
+   "ago": 691200
+  },
+  {
+   "id": 2,
+   "name": "On-call webhook",
+   "kind": "webhook",
+   "url": "https://hooks.example.com/ayar/alerts",
+   "ago": 518400
+  }
+ ]
+}

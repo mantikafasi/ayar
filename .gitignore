@@ -1,0 +1,11 @@
+/ayar
+/ayar-*
+/data/
+*.db
+*.db-*
+settings-cache.json
+web/node_modules/
+web/dist-demo/
+__pycache__/
+sdk/ts/dist/
+examples/discord-bot/discord-bot

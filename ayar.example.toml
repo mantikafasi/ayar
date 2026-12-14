@@ -1,0 +1,19 @@
+# Copy to ayar.toml. AYAR_* env vars (AYAR_LISTEN, AYAR_DATA_DIR, ...) override these.
+listen = "127.0.0.1:8080"
+data_dir = "data"                           # ayar.db, secret.key, backups/
+public_url = "https://settings.example.com" # address people open; passkeys are bound to its host
+history_days = 90
+metrics_days = 30                           # how long Stats samples are kept
+trust_proxy = false                         # behind a proxy: client IP from X-Forwarded-For
+secure_cookie = false                       # true when served over HTTPS
+
+# Key for secret settings and notification channel URLs: 32 bytes, base64 or
+# hex (`ayar keygen`). First match wins: secret_key, secret_key_file, then
+# <data_dir>/secret.key, created on first start. Backups don't include the key;
+# keep a copy elsewhere or stored secrets can't be read after a restore.
+# secret_key = ""
+# secret_key_file = "/etc/ayar/secret.key"
+
+# Scheduled backups into <data_dir>/backups. Off unless set; at least 1m.
+# backup_every = "24h"
+# backup_keep = 7
