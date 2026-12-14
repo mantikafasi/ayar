@@ -1,0 +1,57 @@
+# systemd unit for ayar-agent.
+#
+#   install -m 0755 ayar-agent /usr/local/bin/ayar-agent
+#   install -d -m 0755 /etc/ayar-agent
+#   install -m 0644 agent.json /etc/ayar-agent/agent.json    # 0600 if it holds the key
+#   install -m 0600 /dev/stdin /etc/ayar-agent/key <<< 'ayk_...'
+#   install -m 0644 ayar-agent.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now ayar-agent
+#
+# The agent runs as root because its hooks and actions usually manage the
+# system (write config under /etc, reload or restart services). The hardening
+# below only blocks things hooks of that kind don't need. If yours do need
+# one of them, override it with `systemctl edit ayar-agent`. To run as a
+# dedicated user instead, add User=/Group= and give that user exactly the
+# rights its commands need (and drop NoNewPrivileges if they use sudo).
+
+[Unit]
+Description=ayar-agent (settings dashboard host agent)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/local/bin/ayar-agent check -config /etc/ayar-agent/agent.json
+ExecStart=/usr/local/bin/ayar-agent run -config /etc/ayar-agent/agent.json
+Restart=on-failure
+RestartSec=5s
+# A config error is not fixed by restarting in a loop.
+RestartPreventExitStatus=1
+# Stop the agent and any hook still running when the service stops.
+KillMode=control-group
+TimeoutStopSec=30s
+
+# /var/lib/ayar-agent holds the settings cache (it contains secret values).
+StateDirectory=ayar-agent
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening that leaves hooks able to manage the system. Deliberately not
+# set: ProtectSystem (hooks write under /etc), MemoryDenyWriteExecute (breaks
+# Node, Java and Python JITs in hooks), PrivateDevices, PrivateNetwork.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

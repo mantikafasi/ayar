@@ -1,0 +1,82 @@
+{
+  "url": "https://settings.example.com",
+  "key_file": "/etc/ayar-agent/key",
+  "instance": "web-1",
+  "cache_path": "/var/lib/ayar-agent/cache.json",
+
+  "schema": {
+    "name": "web-1",
+    "sections": [
+      {
+        "id": "nginx",
+        "label": "Web server",
+        "description": "Written to /etc/nginx/conf.d/ayar.conf, then nginx is tested and reloaded.",
+        "fields": [
+          {"key": "server_name", "type": "string", "label": "Server name", "default": "example.com", "max_len": 253},
+          {"key": "client_max_body_mb", "type": "int", "label": "Max upload size", "unit": "MB", "default": 10, "min": 1, "max": 2048},
+          {"key": "gzip", "type": "bool", "label": "Gzip responses", "default": true},
+          {"key": "maintenance", "type": "bool", "label": "Maintenance page", "help": "Serve a 503 page for every request."},
+          {"key": "allowed_ips", "type": "list", "label": "Admin allowlist", "help": "Addresses allowed to reach /admin.", "widget": "tags"}
+        ]
+      },
+      {
+        "id": "app",
+        "label": "Application",
+        "fields": [
+          {"key": "log_level", "type": "enum", "label": "Log level", "options": ["debug", "info", "warn", "error"], "default": "info", "widget": "segmented"},
+          {"key": "workers", "type": "int", "label": "Workers", "default": 4, "min": 1, "max": 64, "restart": true},
+          {"key": "smtp_password", "type": "secret", "label": "SMTP password"}
+        ]
+      }
+    ]
+  },
+
+  "hooks": [
+    {
+      "name": "nginx",
+      "keys": ["server_name", "client_max_body_mb", "gzip", "maintenance", "allowed_ips"],
+      "run": ["/etc/ayar-agent/hooks/nginx.sh"],
+      "timeout": "30s",
+      "on_start": true
+    },
+    {
+      "name": "app-env",
+      "keys": ["log_level", "workers", "smtp_password"],
+      "secrets": ["smtp_password"],
+      "run": ["/etc/ayar-agent/hooks/app-env.sh"],
+      "dir": "/srv/app"
+    }
+  ],
+
+  "actions": [
+    {
+      "id": "restart-app",
+      "label": "Restart app",
+      "help": "Restarts myapp.service.",
+      "confirm": "Restart the app? Requests in flight are dropped.",
+      "danger": true,
+      "run": ["/usr/bin/systemctl", "restart", "myapp.service"],
+      "timeout": "90s"
+    },
+    {
+      "id": "nginx-test",
+      "label": "Test nginx config",
+      "run": ["/usr/sbin/nginx", "-t"],
+      "timeout": "15s"
+    },
+    {
+      "id": "show-log",
+      "label": "Show app log",
+      "fields": [
+        {"key": "lines", "type": "int", "label": "Lines", "default": 100, "min": 10, "max": 2000}
+      ],
+      "run": ["/etc/ayar-agent/actions/show-log.sh"],
+      "timeout": "20s"
+    }
+  ],
+
+  "metrics": {
+    "every": "15s",
+    "mounts": ["/", "/var"]
+  }
+}
