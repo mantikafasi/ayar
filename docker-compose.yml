@@ -1,0 +1,24 @@
+services:
+  ayar:
+    build: .
+    image: ayar:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Set this to the address people and apps use to reach the dashboard.
+      AYAR_PUBLIC_URL: http://localhost:8080
+      # Behind HTTPS (Caddy, Traefik, nginx), also set:
+      # AYAR_SECURE_COOKIE: "true"
+      # AYAR_TRUST_PROXY: "true"
+      # Secret settings are encrypted with /data/secret.key (made on first
+      # start; copy it somewhere safe) unless you pass a key (`ayar keygen`):
+      # AYAR_SECRET_KEY: "..."
+      # Daily backups into /data/backups, keeping the newest 7:
+      # AYAR_BACKUP_EVERY: "24h"
+      # AYAR_BACKUP_KEEP: "7"
+    volumes:
+      - ayar-data:/data
+
+volumes:
+  ayar-data:
